@@ -1,6 +1,6 @@
 // 本程序是本次 Boost 参赛帖的整理入口：
 // POSTS.json 里放着 4 条要转发的 X 帖子链接。
-// 程序先把这些链接读出来、确认它们是合法的 JSON 列表，
+// 程序先把这些链接读出来、确认其中 posts 字段是合法的链接列表，
 // 再原样复制到输出目录，供 make.fun 按文件逐条核对参赛帖。
 import { copyFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -14,16 +14,18 @@ if (!existsSync(POSTS_PATH)) {
   process.exit(1);
 }
 
-let posts: unknown;
+let parsed: unknown;
 try {
-  posts = JSON.parse(readFileSync(POSTS_PATH, 'utf-8'));
+  parsed = JSON.parse(readFileSync(POSTS_PATH, 'utf-8'));
 } catch (err) {
   console.error(`POSTS.json is not valid JSON: ${(err as Error).message}`);
   process.exit(1);
 }
 
+const posts = (parsed as { posts?: unknown } | null)?.posts;
+
 if (!Array.isArray(posts)) {
-  console.error('POSTS.json should contain a list of post links.');
+  console.error('POSTS.json should contain a "posts" list of post links.');
   process.exit(1);
 }
 
